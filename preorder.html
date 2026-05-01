@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    body {
+      font-family:Verdana, Geneva, Tahoma, sans-serif;
+      background-color: #aadefe;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.705);
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    #desc{
+        text-align: justify;
+        text-indent: 40px;
+        font-style: italic;
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #ffffff;
+      color: rgb(0, 0, 0);
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      transition: background-color 1s, color 0.5s;
+      background-color: #e93c3c;
+      color: white;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Science Project Pre-Order</h2>
+
+  <h3>Project M.A.N.T.A.</h3>
+
+  <p id="desc">In response to the growing waste accumulation in waterways, 
+    <b>Project M.A.N.T.A.</b> was made. This combats other exisiting trash collection systems
+    by providing a system that does not require external energy sources and not expensive.
+    This makes it more accessible to the public and environmental friendly.
+    It's overall goal is to provide a <b>sustainable, passive, low-cost, energy efficient </b> solution.
+    Which can provide as an efficient solution for environmental organizations, communities, and rural locations.
+    </p>
+  <!-- Error Message Area -->
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <label>Name:</label>
+    <input type="text" id="name" >
+
+    <label>Product:</label>
+    <select id="variant" >
+      <option value="">Select</option>
+      <option value="value1">14-inch, Bigger Wheel and Conveyor Belt(PHP 3,500)</option>
+      <option value="value2">14-inch, Bigger Netting (PHP 2,500)</option>
+      <option value="value3">14-inch Project M.A.N.T.A. (PHP 1,381)</option>
+      <option value="value4">28-inch Project M.A.N.T.A. (PHP 2,762)</option>
+      <option value="value5">36-inch Project M.A.N.T.A. (PHP 3,500)</option>
+      <option value="value6">Custom Sized Project M.A.N.T.A. (PHP 5,000)</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity" min="1" max="10" >
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+
+  // COOKIE FUNCTIONS
+  function setCookie(name, value, maxAge) {
+
+    let cookieStr = name + "=" + value + ";";
+    if(maxAge > -1){
+        cookieStr += " max-age=" + maxAge + ";";
+    }
+    cookieStr += " path=/";
+    document.cookie = cookieStr;
+  }
+
+  function getCookie(name) {
+    const key = name + "=";
+    const array = document.cookie.split(";");
+    for (let i = 0; i < array.length; i++){
+      let c = array[i].trim();
+      if (c.indexOf(key) === 0){
+        return c.substring(key.length);
+      }
+    }
+    return "";
+  }
+
+  function deleteCookie(name) {
+    document.cookie = name + "=; expires=Fri, 08 April 2000 00:00:00 GMT; path=/";
+  }
+
+  // MAIN SUBMIT HANDLER
+  function handleOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+
+    // TODO: Get values
+    const name = document.getElementById("name").value.trim();
+    const variant = document.getElementById("variant").value;
+    const quantity = document.getElementById("quantity").value;
+    const pickup = document.getElementById("pickup").value;
+    const address = document.getElementById("address").value.trim();
+    const terms = document.getElementById("terms").checked;
+
+    // TODO: Validation
+    const errors = []
+    if (!name) {
+      errors.push("Customer Name");
+    }
+    if (!variant || variant === "") {
+      errors.push("Product");
+    }
+    if (!quantity || parseInt(quantity) <= 0) {
+      errors.push("Quantity");
+    }
+    if (!pickup || pickup === "") {
+      errors.push("Pickup Method");
+    }
+    if (pickup === "Delivery" && !address) {
+      errors.push("Address");
+    }
+    if (!terms) {
+      errors.push("Terms");
+    }
+
+    // If invalid: Display appropriate error message
+    // return false;
+    const msg = document.getElementById("errorMsg");
+    if (errors.length > 0 ){
+      msg.innerHTML = "Please fill in these following fields: " + errors.join(", ");
+
+      return false;
+    }
+
+    // Otherwise: Store data (cookies + localStorage)
+    setCookie("customerName", name, 30*24*60*60);
+
+    localStorage.setItem("variant", variant);
+    localStorage.setItem("quantity", quantity);
+    localStorage.setItem("pickup", pickup);
+    localStorage.setItem("address", address);
+
+    // Redirect to summary.html
+    window.location.href = "summary.html";
+
+    return false;
+  }
+
+  // LOAD PREVIOUS ORDER
+  function loadPreviousOrder() {
+
+    // TODO: Retrieve stored data
+    const name      = getCookie("customerName");
+    const variant   = localStorage.getItem("variant");
+    const quantity  = localStorage.getItem("quantity");
+    const pickup    = localStorage.getItem("pickup");
+    const address   = localStorage.getItem("address");
+
+    // TODO: If no data: Display error message "No previous order data"
+    if (!name && !variant && !quantity && !pickup) {
+      document.getElementById("errorMsg").innerHTML = "No previous order data.";
+      return;
+    }
+    // TODO: Otherwise: Populate fields
+    document.getElementById("errorMsg").innerHTML = "";
+
+    if (name)     document.getElementById("name").value     = name;
+    if (variant)  document.getElementById("variant").value  = variant;
+    if (quantity) document.getElementById("quantity").value = quantity;
+    if (pickup)   document.getElementById("pickup").value   = pickup;
+    if (address)  document.getElementById("address").value  = address;
+  }
+
+</script>
+
+</body>
+</html>
+

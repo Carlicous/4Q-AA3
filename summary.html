@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Summary</title>
+  <style>
+    body {
+      font-family:Verdana, Geneva, Tahoma, sans-serif;
+      background-color: #aadefe;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.705);
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    #desc {
+      text-align: justify;
+      text-indent: 40px;
+      font-style: italic;
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #ffffff;
+      color: rgb(0, 0, 0);
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      transition: background-color 1s, color 0.5s;
+      background-color: #e93c3c;
+      color: white;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Project M.A.N.T.A. Order Summary</h2>
+    <div id="summary"></div>
+    <p id="thankYou"></p>
+  </div>
+
+  <script>
+    function getCookie(name){
+      const key = name + "=";
+      const array = document.cookie.split(";");
+      for (let i = 0; i < array.length; i++) {
+        let c = array[i].trim();
+        if (c.indexOf(key) === 0) {
+          return c.substring(key.length);
+        }
+      }
+      return "";
+    }
+
+    const name     = getCookie("customerName");
+    const variant  = localStorage.getItem("variant");
+    const quantity = localStorage.getItem("quantity");
+    const pickup   = localStorage.getItem("pickup");
+    const address  = localStorage.getItem("address") || "";
+
+    const summaryEl = document.getElementById("summary");
+    const msgEl     = document.getElementById("thankYou");
+
+    if (!name || !variant || !quantity || !pickup) {
+      summaryEl.innerHTML = "<p>No order data found.</p>";
+    } else {
+      summaryEl.innerHTML =
+        "<p><strong>Customer Name:</strong> " + name + "</p>" +
+        "<p><strong>Product:</strong> " + variant + "</p>" +
+        "<p><strong>Quantity:</strong> " + quantity + "</p>" +
+        "<p><strong>Pickup Method:</strong> " + pickup + "</p>";
+
+      if (pickup === "Delivery" && address) {
+        summaryEl.innerHTML +=
+          "<p><strong>Address:</strong> " + address + "</p>";
+      }
+    }
+
+    msgEl.innerHTML = "Thank you for your preorder, " + (name || "Customer") + "!";
+  </script>
+</body>
+</html>
